@@ -1,0 +1,14 @@
+[Unit]
+Description=Antrarr Unified Music Pipeline (User Service)
+Documentation=https://github.com/imyash0722/Antrarr
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/antrarr serve
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

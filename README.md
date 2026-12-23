@@ -1,202 +1,178 @@
-# 🎵 Tinapple Music Queuer (`tinapple-music-queuer`)
+# 🎵 Antrarr
 
-[![Release](https://img.shields.io/badge/release-v0.0.1-cyan.svg)](https://github.com/imyash0722/tinapple-music-queuer/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
+[![Release](https://img.shields.io/badge/release-v1.0.0-6c63ff.svg)](https://github.com/imyash0722/Antrarr/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python: 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
-[![Audio Format](https://img.shields.io/badge/Audio-FLAC%20%7C%20ALAC%20Lossless-purple.svg)](#)
+[![Audio: FLAC Level 8](https://img.shields.io/badge/Audio-FLAC%20Level%208%20Lossless-purple.svg)](#stage-3--flac-level-8-standardization)
+[![Playlist: XSPF 1.0](https://img.shields.io/badge/Playlist-XSPF%201.0%20%2B%20M3U8-19b89e.svg)](#unified-playlist-architecture-xspf-10)
+[![ListenBrainz](https://img.shields.io/badge/Discovery-ListenBrainz%20%2B%20Spotify-f5b642.svg)](#stage-1--listenbrainz-discovery--spotify-resolution)
+[![CI](https://github.com/imyash0722/Antrarr/actions/workflows/ci.yml/badge.svg)](https://github.com/imyash0722/Antrarr/actions/workflows/ci.yml)
 
-> Automated studio lossless FLAC audio resolver, batch queuer, and library manager for **Navidrome**, **Jellyfin**, and **Subsonic** servers powered by [Antra](https://github.com/anandprtp/Antra).
-
----
-
-## 🌟 Overview
-
-**Tinapple Music Queuer** is a headless Linux background daemon and CLI utility engineered to automate the ingest of music playlists into self-hosted music servers in pristine **lossless FLAC / ALAC** quality.
-
-It consumes Spotify and Apple Music playlist URLs, automatically divides large playlists into bounded batches (enforcing upstream batch constraints of $\le 100$ items), resolves audio streams through Deezer, Apple, Qobuz, and Tidal backends, streams download progress over WebSockets, and extracts lossless files directly into organized `/srv/media/music/Playlists/` hierarchies with sanitized permissions for instant Navidrome playback.
-
-```
-┌─────────────────────────────────┐
-│   Spotify / Apple Music URLs    │
-└────────────────┬────────────────┘
-                 │
-                 ▼
-┌─────────────────────────────────────────────────────────────┐
-│  tinapple-music-queuer CLI & Daemon                         │
-│  • Auto-chunking into ≤ 100 track batches                   │
-│  • Antra session management & WebSocket event streamer      │
-│  • Fault isolation & per-track error cataloging             │
-└────────────────┬────────────────────────────────────────────┘
-                 │
-                 ▼
-┌─────────────────────────────────────────────────────────────┐
-│  Antra Lossless Resolvers (Apple / Deezer / Qobuz / Tidal)  │
-│  • 16-bit / 44.1 kHz & 24-bit studio FLAC/ALAC bitstreams   │
-│  • Direct metadata tagging & album art embedding            │
-└────────────────┬────────────────────────────────────────────┘
-                 │ (Clean ZIP package stream)
-                 ▼
-┌─────────────────────────────────────────────────────────────┐
-│  /srv/media/music/Playlists/<Playlist_Name>/                │
-│  • Permissions: 0664 (group: media)                         │
-│  • Instant Subsonic indexing in Navidrome & Feishin         │
-└─────────────────────────────────────────────────────────────┘
-```
+> **Antrarr** *(formerly `tinapple-music-queuer`)* is a unified 3-stage self-hosted music pipeline integrating **ListenBrainz discovery**, **Antra lossless downloading**, **FLAC Level 8 standardization**, and **canonical XSPF 1.0 playlists** directly inside **Navidrome**.
 
 ---
 
-## ✨ Key Features
+## Architecture
 
-- **Lossless FLAC Stream Ingestion**: Sourced in studio 16-bit / 44.1 kHz or 24-bit ALAC/FLAC with full ID3/Vorbis comment metadata tags and embedded high-resolution cover artwork.
-- **Automated Batch Chunking**: Playlists of any size (e.g., 600+ tracks) are split into sequentially executed chunks conforming to API limits without overloading host bandwidth.
-- **Realtime WebSocket Event Stream**: Connects to the Antra job WebSocket (`wss://.../api/jobs/<id>/ws`) to monitor track resolution, bitrate, download status, and packaging in real time.
-- **Fault-Tolerant Error Management**: If an obscure track lacks a lossless copy on mirror backends, the queuer logs the failed track into the error manager and proceeds without breaking the rest of the batch.
-- **Systemd Background Daemon**: Runs 24/7 as a managed system service or user unit with auto-restart and low resource footprint.
-- **Navidrome Ready**: Automatically organizes folders by playlist name and assigns permissions (`media` group, `0664` file mode) so Navidrome or Jellyfin can immediately index and stream the tracks.
-- **Zero-Disruption Queue Management**: Inspect progress, queue new playlists, retry failed batches, or clear error logs live from the CLI without restarting the background service.
-
----
-
-## 🚀 Quick Start
-
-### 1. One-Line Installation (Linux)
-
-Clone and run the automated installer:
-```bash
-git clone https://github.com/imyash0722/tinapple-music-queuer.git
-cd tinapple-music-queuer
-sudo ./install.sh
-```
-
-### 2. Manual Installation (Pip / Virtual Environment)
-
-```bash
-git clone https://github.com/imyash0722/tinapple-music-queuer.git
-cd tinapple-music-queuer
-
-python3 -m venv venv
-./venv/bin/pip install -e .
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│  Stage 1 — Discovery & Uploads (ListenBrainz + Direct URLs + Files)  │
+│  • In-Navidrome "Discover (LB)" UI injected via reverse proxy        │
+│  • Weekly Exploration / Weekly Jams / Daily Jams / CF Recs / Fresh   │
+│  • Multi-stage link resolver:                                        │
+│      ListenBrainz Labs spotify-id-from-mbid                          │
+│        → MusicBrainz URL rels (Spotify / Apple)                      │
+│        → iTunes Search fallback (Apple Music)                        │
+│  • Manual Spotify / Apple Music URLs & filesystem uploads            │
+└────────────────────────────────┬─────────────────────────────────────┘
+                                 │
+                                 ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│  Stage 2 — Antra Lossless Downloader & Queue Daemon                  │
+│  • Single tracks, albums, and chunked playlists (≤ 100 tracks/batch) │
+│  • Realtime WebSocket progress tracking & per-track fault isolation  │
+│  • Per-user library routing via verified Navidrome JWT auth          │
+│  • Isolated staging directory (outside Navidrome watch paths)        │
+└────────────────────────────────┬─────────────────────────────────────┘
+                                 │
+                                 ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│  Stage 3 — FLAC Level 8 Engine & Canonical XSPF 1.0 Playlists        │
+│  • Existing FLAC → `flac -8 --verify` (PCM MD5 verified, ≤ orig)     │
+│  • Lossless non-FLAC (ALAC/WAV/AIFF/APE/WV/TTA) → bit-exact FLAC-8   │
+│  • Lossy/float (MP3/AAC/Opus/Vorbis/WMA) → 24-bit integer FLAC-8     │
+│  • Cover art, ReplayGain, lyrics & canonical tag aliases preserved   │
+│  • Canonical XSPF 1.0 (.xspf) + synced UTF-8 Extended .m3u8          │
+│  • Navidrome DB annotation/playlist preservation + targeted rescan   │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## ⚙️ Configuration
+## Features
 
-The configuration file is stored at `~/.config/tinapple/music_queuer.json`:
+### Stage 1 — ListenBrainz Discovery & Spotify Resolution
+- Injected directly inside **Navidrome WebUI** (`Discover (LB)` sidebar button) plus standalone UI at `/antrarr/`.
+- Supports **Weekly/Daily Jams**, **Collaborative Filtering Recommendations**, **Fresh Releases**, and **Trending Now** (works even before linking an account).
+- Resolves `recording_mbid` → Spotify track URL via ListenBrainz Labs `spotify-id-from-mbid`, falling back to MusicBrainz URL relations and iTunes/Apple Music search.
+- Shows **In Library ✓** badges against the logged-in user's assigned Navidrome library (`TinMusic`, `Music`, or admin-selectable).
 
-```json
-{
-  "base_url": "https://antra.hoshi.cfd",
-  "username": "your_username",
-  "password": "your_password",
-  "output_dir": "/srv/media/music",
-  "format": "lossless-16",
-  "max_batch_size": 100,
-  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+### Stage 2 — Antra Lossless Downloader
+- Refactored from `tinapple-music-queuer` with **zero hardcoded credentials**.
+- Supports single-track Spotify/Apple URLs as well as full albums and large playlists (auto-chunked to `<= 100` tracks).
+- Streams live WebSocket events (`queued` → `resolving` → `downloading` → `extracting` → `compressing_flac8` → `scanning_navidrome` → `completed`).
+- Auto-heals interrupted batches on daemon restart.
+
+### Stage 3 — FLAC Level 8 Standardization
+- Watches all configured roots **and** auto-discovers libraries from Navidrome's `library` table.
+- Strictly lossless encoding rules:
+  - `.flac` → `flac -8 --verify`, keeps strictly smaller output with matching PCM MD5.
+  - Integer lossless (`.m4a` ALAC, `.wav`, `.aiff`, `.ape`, `.wv`, `.tta`, `.tak`, etc.) → exact `s16` or `s32` (24-bit) FLAC-8 verified by decoded PCM MD5 equality.
+  - Float/lossy (`.mp3`, `.aac`, `.ogg`, `.opus`, `.wma`, `.ac3`, `.dts`, etc.) → **24-bit integer FLAC-8** so decoded samples are not truncated to 16-bit.
+- Preserves embedded artwork (transcoding exotic image codecs like WebP/GIF to PNG), ReplayGain, and lyrics, adding `LYRICS`, `ISRC`, and `COMMENT` aliases when only `lyrics-*`, `TSRC`, or `comment-*` exist.
+- Skips `.part`/`.tmp`/hidden transfers, `0`-byte stubs, and real-video containers.
+- Snapshots and restores Navidrome `annotation` rows (play counts, ratings, starred) and manual `playlist_tracks` when extensions change.
+- Automatically pauses heavy background scans while `minecraft-server.service` is active.
+
+### Unified Playlist Architecture (XSPF 1.0)
+- **Canonical format: XSPF 1.0 (`.xspf`)** — maintained by **Xiph.Org**, the same open-source foundation as FLAC.
+- Stores full structured metadata plus an Antrarr `<extension application="https://github.com/imyash0722/Antrarr">`:
+  - `recording_mbid`, `isrc`, `spotify_uri`, `apple_music_url`, `flac_md5`, `sample_rate`, `bit_depth`, `source`.
+- **Universal importer**: `.xspf`, `.jspf`, `.m3u`, `.m3u8`, `.pls`, `.cue`, `.asx`, `.wpl`.
+- **Navidrome projection**: automatically writes and syncs UTF-8 Extended **`.m3u8`** (`#EXTM3U`, `#PLAYLIST`, `#EXTINF`) alongside each `.xspf` for full Navidrome and Subsonic client compatibility.
+- **API export**: download any playlist on demand as `.xspf`, `.jspf`, or `.m3u8`.
+
+---
+
+## Configuration
+
+Copy [`config.example.json`](config.example.json) to `/etc/antrarr/config.json` (`chmod 0600`) and set your Antra credentials. Environment variables prefixed with `ANTRARR_` override JSON settings.
+
+| Section / Key | Default | Description |
+| --- | --- | --- |
+| `server.host` / `server.port` | `127.0.0.1:4536` | Internal Antrarr HTTP/API bind |
+| `server.navidrome_upstream` | `http://127.0.0.1:4535` | Upstream Navidrome bind |
+| `antra.base_url` | `https://antra.hoshi.cfd` | Antra server endpoint |
+| `antra.username` / `password` | `""` | Antra account credentials *(never commit!)* |
+| `flac.compression_level` | `"8"` | Target libFLAC compression level |
+| `flac.workers` | `3` | Concurrent conversion workers |
+| `flac.poll_seconds` | `15` | Watcher poll interval |
+| `flac.min_age_seconds` | `30` | Upload stability minimum age |
+| `flac.pause_on_minecraft` | `true` | Pause watcher during Minecraft uptime |
+| `playlists.canonical_format` | `"xspf"` | Canonical playlist format |
+| `playlists.project_m3u8` | `true` | Auto-sync `.m3u8` for Navidrome |
+
+---
+
+## Navidrome Reverse-Proxy Integration (Caddy)
+
+Bind Navidrome to `127.0.0.1:4535` in `/etc/navidrome/navidrome.toml`, run Antrarr on `127.0.0.1:4536`, and front `:4533` with Caddy:
+
+```caddy
+http://:4533 {
+    handle /antrarr {
+        reverse_proxy 127.0.0.1:4536
+    }
+    handle /antrarr/* {
+        reverse_proxy 127.0.0.1:4536
+    }
+    @nd_shell path /app /app/ /app/index.html
+    handle @nd_shell {
+        reverse_proxy 127.0.0.1:4536
+    }
+    handle {
+        reverse_proxy 127.0.0.1:4535 {
+            flush_interval -1
+        }
+    }
 }
 ```
 
-| Parameter | Default | Description |
-|---|---|---|
-| `base_url` | `https://antra.hoshi.cfd` | Antra server API base URL |
-| `username` | `""` | User account username |
-| `password` | `""` | User account password |
-| `output_dir` | `/srv/media/music` | Music root directory where playlists are saved |
-| `format` | `lossless-16` | Audio format: `lossless-16`, `lossless-24`, or `high-mp3` |
-| `max_batch_size` | `100` | Maximum tracks per job batch |
+Subsonic API traffic (`/rest/*`), streaming audio, and static assets pass straight through to Navidrome with zero buffering (`flush_interval -1`).
 
 ---
 
-## 🛠️ CLI Usage & Commands
+## CLI Usage
 
-### Add Playlists to Queue
-Add any Apple Music or Spotify playlist URL. The resolver extracts playlist metadata, determines the total track count, and automatically creates the necessary batches:
 ```bash
-tinapple-music-queuer add "https://music.apple.com/in/playlist/brazilian-phonk/pl.6d9baf0fa37844fc953613759e835846"
-tinapple-music-queuer add "https://open.spotify.com/playlist/7vUQxFBFIfLNOYmVqCBRJF"
+antrarr serve                                         # Run unified server + Stage 2 & 3 daemons
+antrarr discover --feed trending                      # Browse ListenBrainz trending + Spotify URLs
+antrarr discover --user <lb_user> --feed createdfor   # Weekly/Daily Jams for a user
+antrarr download <spotify-url-or-mbid> --library Music --folder Discover
+antrarr queue status|add <url>|errors|retry|remove <id>|clear-errors
+antrarr flac status|dry-run|scan|convert <file>|migrate-db
+antrarr playlist list|standardize <file>|export <file> --format xspf|m3u8|jspf
 ```
 
-### Check Queue Status
-View all queued playlists, their current status (`pending`, `in_progress`, `completed`), and per-batch track counts:
+## Web API Endpoints
+
+All `/antrarr/api/*` endpoints (except `/api/auth/login`) require `X-ND-Authorization: Bearer <jwt>` and `X-ND-User-Id: <id>` verified against Navidrome.
+
+- `GET /antrarr/health` — Public health check & FLAC-8 stats
+- `GET /antrarr/api/me` / `POST /antrarr/api/me/listenbrainz`
+- `GET /antrarr/api/discover?feed=createdfor|recommendations|fresh|trending`
+- `POST /antrarr/api/discover/resolve` / `POST /antrarr/api/discover/download`
+- `POST /antrarr/api/queue/add` / `GET /antrarr/api/jobs` / `POST /antrarr/api/jobs/{id}/retry` / `DELETE /antrarr/api/jobs/{id}`
+- `GET /antrarr/api/flac/status` / `POST /antrarr/api/flac/scan` *(admin)*
+- `GET /antrarr/api/playlists` / `GET /antrarr/api/playlists/export` / `POST /antrarr/api/playlists/standardize`
+
+---
+
+## Development & Tests
+
 ```bash
-tinapple-music-queuer status
-```
-Example Output:
-```text
-═════════════════════════════════════════════════════════════════════════
-                    🎵 TINAPPLE MUSIC QUEUE STATUS                       
-═════════════════════════════════════════════════════════════════════════
-[1] Brazilian Phonk (ID: q_1793956192383) — 119 tracks
-    Status: IN_PROGRESS | Batches: 0/2 | Added: 2026-11-06T09:09:52
-      • Batch 1 [0:100]: in_progress (done: 52/100)
-      • Batch 2 [100:119]: pending (done: 0/19)
-[2] BRAZILIAN PHONK 2024 (ID: q_1793956194891) — 155 tracks
-    Status: PENDING | Batches: 0/2 | Added: 2026-11-06T09:09:54
-      • Batch 1 [0:100]: pending (done: 0/100)
-      • Batch 2 [100:155]: pending (done: 0/55)
-```
-
-### Error Management
-If individual songs were skipped or lacked a lossless stream copy:
-```bash
-# View list of failed tracks and error reasons
-tinapple-music-queuer errors
-
-# Retry failed or uncompleted batches
-tinapple-music-queuer retry
-tinapple-music-queuer retry --id q_1793956192383
-
-# Clear error history after review
-tinapple-music-queuer clear-errors
-
-# Remove a playlist from the queue
-tinapple-music-queuer remove q_1793956192383
-```
-
-### Start the Worker Daemon
-Run foreground processor (ideal for debugging or interactive terminal):
-```bash
-tinapple-music-queuer run
+python3 -m unittest discover -s tests -v
 ```
 
 ---
 
-## 🔄 Systemd Service Integration
+## Contributors
 
-Enable and start the daemon as a system background service:
-```bash
-# System-wide daemon
-sudo systemctl enable --now tinapple-music-queuer.service
+- **Yashwanth Karthik** ([@imyash0722](https://github.com/imyash0722)) — Creator & Maintainer
+- **Thirukumaran** ([@kthiru-44](https://github.com/kthiru-44)) — Contributor
 
-# Or as a user daemon
-systemctl --user enable --now tinapple-music-queuer.service
-```
+See [`CONTRIBUTORS.md`](CONTRIBUTORS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-Follow live streaming logs:
-```bash
-journalctl -u tinapple-music-queuer.service -f
-```
+## License
 
----
-
-## 📁 Output Structure
-
-Downloaded files are organized into dedicated playlist folders with sanitized names:
-```
-/srv/media/music/
-└── Playlists/
-    ├── Brazilian Phonk/
-    │   ├── 01 - Sequência da Dz7.flac
-    │   ├── 02 - Rude boy (NFL Phonk Edit).flac
-    │   └── ...
-    └── Masala Coffee/
-        ├── 01 - Kaantha.flac
-        └── ...
-```
-
----
-
-## 🛡️ License
-
-This project is licensed under the [MIT License](LICENSE).
-Copyright (c) 2026 Yashwanth Karthik ([@imyash0722](https://github.com/imyash0722)).
+MIT License — see [`LICENSE`](LICENSE).

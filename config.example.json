@@ -1,0 +1,45 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 4536,
+    "navidrome_upstream": "http://127.0.0.1:4535",
+    "public_prefix": "/antrarr"
+  },
+  "navidrome": {
+    "db_path": "/var/lib/navidrome/navidrome.db",
+    "config_path": "/etc/navidrome/navidrome.toml",
+    "user": "navidrome"
+  },
+  "antra": {
+    "base_url": "https://antra.hoshi.cfd",
+    "username": "YOUR_ANTRA_USERNAME",
+    "password": "YOUR_ANTRA_PASSWORD",
+    "format": "lossless-16",
+    "max_batch_size": 100
+  },
+  "flac": {
+    "roots": [
+      "/home/storage/Music",
+      "/home/storage/TinMusic",
+      "/srv/media/music",
+      "/srv/media/youtube-music"
+    ],
+    "extra_playlist_dirs": [
+      "/srv/media/music/Playlists"
+    ],
+    "auto_discover_navidrome_libraries": true,
+    "compression_level": "8",
+    "workers": 3,
+    "poll_seconds": 15,
+    "min_age_seconds": 30,
+    "stability_seconds": 10,
+    "pause_on_minecraft": true
+  },
+  "playlists": {
+    "canonical_format": "xspf",
+    "project_m3u8": true,
+    "auto_sync_library_playlists": true,
+    "discover_playlist_name": "ListenBrainz Discover"
+  },
+  "state_dir": "/var/lib/antrarr"
+}

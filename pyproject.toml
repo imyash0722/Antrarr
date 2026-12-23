@@ -3,30 +3,41 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tinapple-music-queuer"
-version = "0.0.1"
-description = "Automated studio lossless FLAC audio resolver & queue daemon for Navidrome via Antra"
+name = "antrarr"
+version = "1.0.0"
+description = "Unified 3-stage ListenBrainz discovery, Antra lossless downloader, FLAC Level 8 engine & XSPF 1.0 playlist manager for Navidrome"
 readme = "README.md"
 authors = [
-    { name = "Yashwanth Karthik", email = "imyash0722@gmail.com" }
+    { name = "Yashwanth Karthik", email = "imyash0722@gmail.com" },
+    { name = "Thirukumaran", email = "thirukumaran3057@gmail.com" },
 ]
 license = { text = "MIT" }
+keywords = ["navidrome", "listenbrainz", "antra", "flac", "xspf", "playlist", "self-hosted", "music"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
     "Operating System :: POSIX :: Linux",
     "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Multimedia :: Sound/Audio :: Conversion",
 ]
 dependencies = [
+    "aiohttp>=3.9.0",
     "requests>=2.28.0",
     "websockets>=11.0.0",
 ]
 requires-python = ">=3.9"
 
 [project.scripts]
-tinapple-music-queuer = "queuer:main"
+antrarr = "antrarr.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/imyash0722/tinapple-music-queuer"
-Repository = "https://github.com/imyash0722/tinapple-music-queuer.git"
-Issues = "https://github.com/imyash0722/tinapple-music-queuer/issues"
+Homepage = "https://github.com/imyash0722/Antrarr"
+Repository = "https://github.com/imyash0722/Antrarr.git"
+Issues = "https://github.com/imyash0722/Antrarr/issues"
+Changelog = "https://github.com/imyash0722/Antrarr/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+include = ["antrarr*"]
+
+[tool.setuptools.package-data]
+antrarr = ["web/*"]

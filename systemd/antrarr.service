@@ -1,0 +1,22 @@
+[Unit]
+Description=Antrarr Unified Music Pipeline (ListenBrainz -> Antra -> FLAC-8 & XSPF)
+Documentation=https://github.com/imyash0722/Antrarr
+After=network-online.target navidrome.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/antrarr serve
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=300%
+MemoryHigh=1000M
+MemoryMax=1500M
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

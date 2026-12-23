@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Antrarr — Unified Lossless Music Pipeline</title>
+  <link rel="stylesheet" href="/antrarr/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">A</span>
+      <span>Antrarr</span>
+      <span class="pill">ListenBrainz → Antra → FLAC-8 · XSPF 1.0</span>
+    </div>
+    <div id="user-area" class="user-area"></div>
+  </header>
+
+  <main id="login-view" class="login-card hidden">
+    <h1>Sign in with Navidrome</h1>
+    <p class="muted">Use your existing Navidrome account (<code>tin</code>, <code>icekimi</code>, or <code>admin</code>). Downloads automatically route to your assigned library.</p>
+    <form id="login-form">
+      <input id="login-user" type="text" placeholder="Username" autocomplete="username" required />
+      <input id="login-pass" type="password" placeholder="Password" autocomplete="current-password" required />
+      <button type="submit" class="btn primary">Sign In</button>
+    </form>
+    <div id="login-err" class="msg err hidden"></div>
+  </main>
+
+  <main id="app-view" class="shell hidden">
+    <nav class="tabs">
+      <button class="tab active" data-tab="discover">Discover (ListenBrainz)</button>
+      <button class="tab" data-tab="queue">Queue &amp; URLs</button>
+      <button class="tab" data-tab="flac">FLAC-8 Engine</button>
+      <button class="tab" data-tab="playlists">Playlists (XSPF)</button>
+    </nav>
+    <section id="content" class="content"></section>
+  </main>
+
+  <script src="/antrarr/app.js"></script>
+</body>
+</html>
