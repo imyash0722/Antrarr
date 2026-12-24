@@ -14,37 +14,15 @@
 
 ## Architecture
 
-```text
-┌──────────────────────────────────────────────────────────────────────┐
-│  Stage 1 — Discovery & Uploads (ListenBrainz + Direct URLs + Files)  │
-│  • In-Navidrome "Discover (LB)" UI injected via reverse proxy        │
-│  • Weekly Exploration / Weekly Jams / Daily Jams / CF Recs / Fresh   │
-│  • Multi-stage link resolver:                                        │
-│      ListenBrainz Labs spotify-id-from-mbid                          │
-│        → MusicBrainz URL rels (Spotify / Apple)                      │
-│        → iTunes Search fallback (Apple Music)                        │
-│  • Manual Spotify / Apple Music URLs & filesystem uploads            │
-└────────────────────────────────┬─────────────────────────────────────┘
-                                 │
-                                 ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  Stage 2 — Antra Lossless Downloader & Queue Daemon                  │
-│  • Single tracks, albums, and chunked playlists (≤ 100 tracks/batch) │
-│  • Realtime WebSocket progress tracking & per-track fault isolation  │
-│  • Per-user library routing via verified Navidrome JWT auth          │
-│  • Isolated staging directory (outside Navidrome watch paths)        │
-└────────────────────────────────┬─────────────────────────────────────┘
-                                 │
-                                 ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  Stage 3 — FLAC Level 8 Engine & Canonical XSPF 1.0 Playlists        │
-│  • Existing FLAC → `flac -8 --verify` (PCM MD5 verified, ≤ orig)     │
-│  • Lossless non-FLAC (ALAC/WAV/AIFF/APE/WV/TTA) → bit-exact FLAC-8   │
-│  • Lossy/float (MP3/AAC/Opus/Vorbis/WMA) → 24-bit integer FLAC-8     │
-│  • Cover art, ReplayGain, lyrics & canonical tag aliases preserved   │
-│  • Canonical XSPF 1.0 (.xspf) + synced UTF-8 Extended .m3u8          │
-│  • Navidrome DB annotation/playlist preservation + targeted rescan   │
-└──────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    S1["<b>Stage 1: Discovery & Uploads</b><br/>(ListenBrainz + Direct URLs + Files)<br/><br/>• In-Navidrome 'Discover (LB)' UI via reverse proxy<br/>• Weekly Exploration / Weekly Jams / Daily Jams / CF Recs / Fresh<br/>• Manual Spotify / Apple Music URLs & filesystem uploads<br/><br/><b>Multi-stage link resolver</b><br/>ListenBrainz Labs spotify-id-from-mbid<br/>→ MusicBrainz URL rels (Spotify / Apple)<br/>→ iTunes Search fallback (Apple Music)"]
+
+    S2["<b>Stage 2: Antra Lossless Downloader & Queue Daemon</b><br/><br/>• Tracks, albums, chunked playlists (≤ 100 tracks/batch)<br/>• Realtime WebSocket progress & per-track fault isolation<br/>• Per-user library routing via verified Navidrome JWT auth<br/>• Isolated staging directory (outside Navidrome watch paths)"]
+
+    S3["<b>Stage 3: FLAC Level 8 Engine & XSPF 1.0 Playlists</b><br/><br/>• Existing FLAC → flac -8 --verify (PCM MD5 verified, ≤ orig)<br/>• ALAC/WAV/AIFF/APE/WV/TTA → bit-exact FLAC-8<br/>• MP3/AAC/Opus/Vorbis/WMA/float → 24-bit integer FLAC-8<br/>• Cover art, ReplayGain, lyrics & canonical tag aliases preserved<br/>• Canonical XSPF 1.0 (.xspf) + synced UTF-8 Extended .m3u8<br/>• Navidrome DB annotation/playlist preservation + targeted rescan"]
+
+    S1 --> S2 --> S3
 ```
 
 ---
