@@ -10,7 +10,7 @@ from antrarr.stage1_listenbrainz import ListenBrainzClient
 
 class TestResolver(unittest.TestCase):
     def _cfg(self, tmpdir: str):
-        cfg = load_config()
+        cfg = load_config(pathlib.Path(tmpdir) / "nonexistent.json")
         cfg["state_dir"] = tmpdir
         return cfg
 

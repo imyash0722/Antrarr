@@ -223,16 +223,39 @@ def create_app(cfg: dict[str, Any], *, start_workers: bool = True) -> web.Applic
             data = await resp.read()
             return web.Response(status=resp.status, body=data, content_type="application/json")
 
+    async def _resolve_user_lb_username(user: dict[str, Any]) -> tuple[str, bool]:
+        lb_user = _get_user_lb_username(cfg, user["id"])
+        nd_lb_prop = await asyncio.to_thread(get_listenbrainz_prop, cfg["navidrome"]["db_path"], user["id"])
+        if not lb_user and nd_lb_prop:
+            tok = nd_lb_prop
+            if tok.startswith("{"):
+                try:
+                    tok = str(json.loads(tok).get("token") or "")
+                except Exception:
+                    tok = ""
+            if tok:
+                resolved = await asyncio.to_thread(lb.validate_token, tok)
+                if resolved:
+                    lb_user = resolved
+                    users = _load_users(cfg)
+                    users[user["id"]] = {
+                        "navidrome_user": user["user_name"],
+                        "listenbrainz_username": lb_user,
+                        "has_token": True,
+                        "updated_at": datetime.now(timezone.utc).isoformat(),
+                    }
+                    _save_users(cfg, users)
+        return lb_user, bool(nd_lb_prop)
+
     # ---------- User profile & ListenBrainz settings ----------
     async def handle_me(request: web.Request) -> web.Response:
         user = await require_auth(request)
-        lb_user = _get_user_lb_username(cfg, user["id"])
-        nd_lb_prop = await asyncio.to_thread(get_listenbrainz_prop, cfg["navidrome"]["db_path"], user["id"])
+        lb_user, nd_linked = await _resolve_user_lb_username(user)
         quota = await asyncio.to_thread(qm.client.get_account_quota)
         return web.json_response({
             "user": user,
             "listenbrainz_username": lb_user,
-            "navidrome_listenbrainz_linked": bool(nd_lb_prop),
+            "navidrome_listenbrainz_linked": nd_linked,
             "antra_quota": quota,
             "canonical_playlist_format": cfg["playlists"].get("canonical_format", "xspf"),
         })
@@ -263,7 +286,11 @@ def create_app(cfg: dict[str, Any], *, start_workers: bool = True) -> web.Applic
     async def handle_discover(request: web.Request) -> web.Response:
         user = await require_auth(request)
         feed = request.query.get("feed", "createdfor").lower()
-        lb_user = (request.query.get("username") or _get_user_lb_username(cfg, user["id"])).strip()
+        q_user = (request.query.get("username") or "").strip()
+        if q_user:
+            lb_user = q_user
+        else:
+            lb_user, _ = await _resolve_user_lb_username(user)
         req_lib = request.query.get("library_id")
         if req_lib:
             try:

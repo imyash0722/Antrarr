@@ -89,7 +89,7 @@ def find_config_path(explicit: str | Path | None = None) -> Path | None:
         Path.home() / ".config" / "antrarr" / "config.json",
     ])
     for p in candidates:
-        if p.exists():
+        if p.exists() and os.access(p, os.R_OK):
             return p
     return None
 

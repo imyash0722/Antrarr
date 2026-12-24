@@ -30,7 +30,7 @@ class TestServer(AioHTTPTestCase):
         await self._site.start()
         port = self._site._server.sockets[0].getsockname()[1]
 
-        cfg = load_config()
+        cfg = load_config(f"{self._td.name}/nonexistent.json")
         cfg["state_dir"] = self._td.name
         cfg["server"]["navidrome_upstream"] = f"http://127.0.0.1:{port}"
         cfg["navidrome"]["db_path"] = f"{self._td.name}/missing.db"
