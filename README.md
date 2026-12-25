@@ -168,6 +168,7 @@ All `/antrarr/api/*` endpoints (except `/api/auth/login`) require `X-ND-Authoriz
 - `GET /antrarr/api/me` / `POST /antrarr/api/me/listenbrainz`
 - `GET /antrarr/api/discover?feed=createdfor|recommendations|fresh|trending`
 - `POST /antrarr/api/discover/resolve` / `POST /antrarr/api/discover/download`
+- `GET /antrarr/api/folders?library_id=<id>`
 - `POST /antrarr/api/queue/add` / `GET /antrarr/api/jobs` / `POST /antrarr/api/jobs/{id}/retry` / `DELETE /antrarr/api/jobs/{id}`
 - `GET /antrarr/api/flac/status` / `POST /antrarr/api/flac/scan` *(admin)*
 - `GET /antrarr/api/playlists` / `GET /antrarr/api/playlists/export` / `POST /antrarr/api/playlists/standardize`

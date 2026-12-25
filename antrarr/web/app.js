@@ -51,6 +51,14 @@
       .join("")}</select>`;
   }
 
+  const isHandled = (t) => t.in_library || (t.job_status && !["failed", "partial"].includes(t.job_status));
+  const queueSummary = (res) => {
+    const skipped = res.skipped || [];
+    const dupes = skipped.filter((s) => s.reason === "already_queued").length;
+    const noLink = skipped.length - dupes;
+    return [`Queued ${(res.queued || []).length}`, dupes ? `${dupes} already queued` : "", noLink ? `${noLink} without a link` : ""].filter(Boolean).join(" · ");
+  };
+
   async function renderDiscover(el) {
     el.innerHTML = `
       <div class="row">
@@ -58,6 +66,8 @@
         <input id="lb-token" type="password" placeholder="Optional LB token" style="min-width:170px" />
         <button class="btn" id="lb-save">Save LB Profile</button>
         ${libPicker()}
+        <input id="folder-in" list="folder-list" placeholder="Save to folder (blank = default)" value="${esc(localStorage.getItem("antrarr-folder") || "")}" style="min-width:230px" />
+        <datalist id="folder-list"></datalist>
       </div>
       <div class="row">
         ${[
@@ -71,6 +81,11 @@
     `;
     const libSel = el.querySelector("#lib-sel");
     if (libSel) libSel.addEventListener("change", () => { selectedLib = libSel.value; renderDiscover(el); });
+    const folderIn = el.querySelector("#folder-in");
+    folderIn.addEventListener("input", () => localStorage.setItem("antrarr-folder", folderIn.value));
+    api(`/api/folders?library_id=${encodeURIComponent(selectedLib)}`)
+      .then((d) => { el.querySelector("#folder-list").innerHTML = (d.folders || []).map((f) => `<option value="${esc(f)}"></option>`).join(""); })
+      .catch(() => {}); // suggestions only; typing still works
     el.querySelector("#lb-save").addEventListener("click", async () => {
       try {
         const res = await api("/api/me/listenbrainz", {
@@ -106,14 +121,14 @@
             <div class="title">${esc(t.title)}</div>
             <div class="sub">${esc(t.artist)}${t.album ? ` · ${esc(t.album)}` : ""}${t.spotify_url ? " · Spotify ✓" : ""}</div>
           </div>
-          <div>${t.in_library ? `<span class="badge ok">In Library ✓</span>` : `<button class="btn primary" data-dl="${scope}:${i}">${t.spotify_url ? "Download FLAC-8" : "Resolve & DL"}</button>`}</div>
+          <div>${t.in_library ? `<span class="badge ok">In Library ✓</span>` : isHandled(t) ? `<span class="badge warn">${esc(t.job_stage || t.job_status)}</span>` : `<button class="btn primary" data-dl="${scope}:${i}">${t.spotify_url ? "Download FLAC-8" : "Resolve & DL"}</button>`}</div>
         </div>`;
       if ((data.playlists || []).length) {
         body.innerHTML = data.playlists
           .map((pl, pi) => {
             const sc = `p${pi}`;
             store[sc] = pl.tracks || [];
-            const miss = store[sc].filter((t) => !t.in_library).length;
+            const miss = store[sc].filter((t) => !isHandled(t)).length;
             return `<div class="card"><div class="row" style="justify-content:space-between"><div><div class="title">${esc(pl.title)}</div><div class="sub">${pl.track_count} tracks · ${miss} missing</div></div>${miss ? `<button class="btn primary" data-all="${sc}" data-pt="${esc(pl.title)}">Download Missing (${miss})</button>` : ""}</div>${store[sc].map((t, i) => rowHtml(t, i, sc)).join("")}</div>`;
           })
           .join("");
@@ -131,7 +146,7 @@
           try {
             await api("/api/discover/download", {
               method: "POST",
-              body: JSON.stringify({ ...tr, library_id: selectedLib || undefined, folder: "Discover", playlist_name: "ListenBrainz Discover" }),
+              body: JSON.stringify({ ...tr, library_id: selectedLib || undefined, folder: folderIn.value.trim() || "Discover", playlist_name: "ListenBrainz Discover" }),
             });
             btn.outerHTML = `<span class="badge warn">queued</span>`;
           } catch (e) {
@@ -141,14 +156,14 @@
       );
       body.querySelectorAll("[data-all]").forEach((btn) =>
         btn.addEventListener("click", async () => {
-          const tracks = (store[btn.dataset.all] || []).filter((t) => !t.in_library);
+          const tracks = (store[btn.dataset.all] || []).filter((t) => !isHandled(t));
           btn.disabled = true; btn.textContent = `Queueing ${tracks.length}…`;
           try {
-            await api("/api/discover/download", {
+            const res = await api("/api/discover/download", {
               method: "POST",
-              body: JSON.stringify({ tracks, library_id: selectedLib || undefined, folder: btn.dataset.pt.slice(0, 60), playlist_name: btn.dataset.pt.slice(0, 60) }),
+              body: JSON.stringify({ tracks, library_id: selectedLib || undefined, folder: folderIn.value.trim() || btn.dataset.pt.slice(0, 60), playlist_name: btn.dataset.pt.slice(0, 60) }),
             });
-            btn.textContent = "Queued ✓";
+            btn.textContent = queueSummary(res);
           } catch (e) {
             btn.disabled = false; alert(e.message);
           }

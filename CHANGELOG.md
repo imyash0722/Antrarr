@@ -2,6 +2,15 @@
 
 All notable changes to **Antrarr** *(formerly `tinapple-music-queuer`)* are documented here.
 
+## [Unreleased]
+
+### Added
+- "Save to folder" field in both Discover views, with suggestions from the library's existing folders (`GET /antrarr/api/folders`).
+
+### Fixed
+- Discover downloads no longer queue a track that is already waiting or downloading in the same library.
+- Bulk downloads now report how many tracks were queued, already queued, or had no streaming link.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added
