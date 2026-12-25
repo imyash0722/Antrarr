@@ -260,6 +260,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
 - **Yashwanth Karthik** ([@imyash0722](https://github.com/imyash0722)) — Creator & Maintainer
 - **Thirukumaran** ([@kthiru-44](https://github.com/kthiru-44)) — Contributor
+- **Yatin Rajesh** ([@T1n777](https://github.com/T1n777)) — Contributor
 
 See [`CONTRIBUTORS.md`](CONTRIBUTORS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
