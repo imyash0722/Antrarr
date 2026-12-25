@@ -13,7 +13,7 @@
 
 [**Quick start**](#quick-start) · [**Architecture**](#architecture) · [**Configuration**](#configuration) · [**CLI**](#cli) · [**API**](#http-api)
 
-<img alt="The Discover screen, shown with sample data" src="docs/discover.png" width="850">
+<img alt="Antrarr recommendations panel inside Navidrome" src="docs/discover.png" width="850">
 
 </div>
 
