@@ -1,5 +1,7 @@
 import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from aiohttp import web
 from aiohttp.test_utils import AioHTTPTestCase
@@ -60,6 +62,29 @@ class TestServer(AioHTTPTestCase):
         js = await self.client.get("/antrarr/navidrome-inject.js")
         self.assertEqual(js.status, 200)
         self.assertIn("javascript", js.content_type)
+
+    async def test_discover_download_folder_and_duplicates(self):
+        lib = Path(self._td.name) / "lib"
+        (lib / "Existing").mkdir(parents=True)
+        (lib / ".hidden").mkdir()
+        user = {"user_name": "u", "is_admin": False,
+                "libraries": [{"id": 1, "name": "Music", "real_path": str(lib.resolve())}]}
+        headers = {"X-ND-Authorization": "Bearer x", "X-ND-User-Id": "1"}
+        track = {"url": "https://open.spotify.com/track/abc", "title": "T"}
+        with mock.patch("antrarr.server.verify_navidrome_token", return_value=user):
+            folders = await self.client.get("/antrarr/api/folders", headers=headers)
+            self.assertEqual((await folders.json())["folders"], ["Existing"])
+
+            body = {"tracks": [track, track], "folder": "Existing"}
+            first = await (await self.client.post("/antrarr/api/discover/download", json=body, headers=headers)).json()
+            self.assertEqual(len(first["queued"]), 1)
+            self.assertEqual(first["queued"][0]["dest_dir"], str(lib.resolve() / "Existing"))
+
+            again = await self.client.post("/antrarr/api/discover/download", json=track, headers=headers)
+            self.assertEqual(again.status, 202)
+            data = await again.json()
+            self.assertEqual(data["queued"], [])
+            self.assertEqual(data["skipped"][0]["reason"], "already_queued")
 
 
 if __name__ == "__main__":

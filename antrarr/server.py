@@ -335,6 +335,12 @@ def create_app(cfg: dict[str, Any], *, start_workers: bool = True) -> web.Applic
         items_in = body.get("tracks") if isinstance(body.get("tracks"), list) else [body]
         queued = []
         skipped = []
+        unfinished = [
+            j for j in qm.list_items({lib_id})
+            if j.get("status") not in ("completed", "failed", "partial")
+        ]
+        busy_mbids = {j["recording_mbid"] for j in unfinished if j.get("recording_mbid")}
+        busy_urls = {j["url"] for j in unfinished if j.get("url")}
         for entry in items_in:
             url = str(entry.get("url") or entry.get("spotify_url") or "").strip()
             mbid = str(entry.get("recording_mbid") or "").strip()
@@ -344,6 +350,9 @@ def create_app(cfg: dict[str, Any], *, start_workers: bool = True) -> web.Applic
             cover_url = str(entry.get("cover_url") or "").strip()
             sp_uri = str(entry.get("spotify_uri") or "").strip()
             am_url = ""
+            if (mbid and mbid in busy_mbids) or (url and url in busy_urls):
+                skipped.append({"title": title, "artist": artist, "reason": "already_queued"})
+                continue
             if not url:
                 resolved = await asyncio.to_thread(
                     lb.resolve_track_url,
@@ -358,6 +367,12 @@ def create_app(cfg: dict[str, Any], *, start_workers: bool = True) -> web.Applic
                 url = resolved["url"]
                 sp_uri = resolved.get("spotify_uri", sp_uri)
                 am_url = resolved.get("apple_music_url", "")
+            if url in busy_urls:
+                skipped.append({"title": title, "artist": artist, "reason": "already_queued"})
+                continue
+            busy_urls.add(url)
+            if mbid:
+                busy_mbids.add(mbid)
             job = await asyncio.to_thread(
                 qm.enqueue,
                 url,
@@ -377,9 +392,26 @@ def create_app(cfg: dict[str, Any], *, start_workers: bool = True) -> web.Applic
             )
             queued.append(job)
 
-        if not queued:
+        if not queued and any(s["reason"] != "already_queued" for s in skipped):
             return web.json_response({"error": "No tracks could be resolved", "skipped": skipped}, status=404)
         return web.json_response({"ok": True, "queued": queued, "skipped": skipped}, status=202)
+
+    async def handle_folders(request: web.Request) -> web.Response:
+        user = await require_auth(request)
+        try:
+            _, lib_root, _ = resolve_user_download_dir(user["libraries"], request.query.get("library_id"))
+        except PermissionError as exc:
+            return web.json_response({"error": str(exc)}, status=403)
+
+        def _list() -> list[str]:
+            if not lib_root.is_dir():
+                return []
+            return sorted(
+                (p.name for p in lib_root.iterdir() if p.is_dir() and not p.name.startswith(".")),
+                key=str.lower,
+            )
+
+        return web.json_response({"folders": await asyncio.to_thread(_list)})
 
     # ---------- Stage 2: Queue ----------
     async def handle_queue_add(request: web.Request) -> web.Response:
@@ -542,6 +574,7 @@ def create_app(cfg: dict[str, Any], *, start_workers: bool = True) -> web.Applic
     app.router.add_get(f"{prefix}/api/discover", handle_discover)
     app.router.add_post(f"{prefix}/api/discover/resolve", handle_discover_resolve)
     app.router.add_post(f"{prefix}/api/discover/download", handle_discover_download)
+    app.router.add_get(f"{prefix}/api/folders", handle_folders)
     app.router.add_post(f"{prefix}/api/queue/add", handle_queue_add)
     app.router.add_get(f"{prefix}/api/jobs", handle_jobs)
     app.router.add_post(f"{prefix}/api/jobs/{{id}}/retry", handle_job_retry)
