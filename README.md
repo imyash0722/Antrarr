@@ -1,5 +1,7 @@
 # 🎵 Antrarr
 
+**Music recommendations from your listening history, downloaded in lossless quality into your own Navidrome library.**
+
 [![Release](https://img.shields.io/badge/release-v1.0.0-6c63ff.svg)](https://github.com/imyash0722/Antrarr/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python: 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
@@ -8,76 +10,73 @@
 [![ListenBrainz](https://img.shields.io/badge/Discovery-ListenBrainz%20%2B%20Spotify-f5b642.svg)](#stage-1--listenbrainz-discovery--spotify-resolution)
 [![CI](https://github.com/imyash0722/Antrarr/actions/workflows/ci.yml/badge.svg)](https://github.com/imyash0722/Antrarr/actions/workflows/ci.yml)
 
-> **Antrarr** *(formerly `tinapple-music-queuer`)* is a unified 3-stage self-hosted music pipeline integrating **ListenBrainz discovery**, **Antra lossless downloading**, **FLAC Level 8 standardization**, and **canonical XSPF 1.0 playlists** directly inside **Navidrome**.
+Antrarr is a self-hosted companion for [Navidrome](https://www.navidrome.org/). It shows you [ListenBrainz](https://listenbrainz.org/) recommendations, and when you approve a track it downloads it through [Antra](https://antra.hoshi.cfd), converts it to FLAC and adds it to the library and folder you chose.
 
----
+![The Discover screen, shown with sample data](docs/discover.png)
 
-## Architecture
+## How it works
 
-```text
-┌────────────────────────────┐
-│ 1. Discovery & Uploads     │
-│ ListenBrainz · URLs · Files│
-└─────────────┬──────────────┘
-              ▼
-┌────────────────────────────┐
-│ 2. Antra Downloader        │
-│ Lossless queue daemon      │
-└─────────────┬──────────────┘
-              ▼
-┌────────────────────────────┐
-│ 3. FLAC-8 & Playlists      │
-│ XSPF + M3U8 → Navidrome    │
-└────────────────────────────┘
+```mermaid
+flowchart LR
+    A[ListenBrainz<br>recommendations] --> B{You approve}
+    B --> C[Antra<br>download]
+    C --> D[FLAC level 8]
+    D --> E[(Navidrome<br>library)]
 ```
 
-<details>
-<summary><b>Stage 1: Discovery & Uploads</b></summary>
-
-- In-Navidrome `Discover (LB)` UI injected via reverse proxy
-- Weekly Exploration, Weekly Jams, Daily Jams, CF Recs and Fresh
-- Link resolver: ListenBrainz Labs `spotify-id-from-mbid` → MusicBrainz URL rels (Spotify / Apple) → iTunes Search fallback (Apple Music)
-- Manual Spotify / Apple Music URLs and filesystem uploads
-
-</details>
-
-<details>
-<summary><b>Stage 2: Antra Lossless Downloader & Queue Daemon</b></summary>
-
-- Single tracks, albums and chunked playlists (≤ 100 tracks/batch)
-- Realtime WebSocket progress tracking and per-track fault isolation
-- Per-user library routing via verified Navidrome JWT auth
-- Isolated staging directory (outside Navidrome watch paths)
-
-</details>
-
-<details>
-<summary><b>Stage 3: FLAC Level 8 Engine & XSPF 1.0 Playlists</b></summary>
-
-- Existing FLAC → `flac -8 --verify` (PCM MD5 verified, ≤ original size)
-- ALAC/WAV/AIFF/APE/WV/TTA → bit-exact FLAC-8
-- Lossy/float (MP3/AAC/Opus/Vorbis/WMA) → 24-bit integer FLAC-8
-- Cover art, ReplayGain, lyrics and canonical tag aliases preserved
-- Canonical XSPF 1.0 (`.xspf`) + synced UTF-8 Extended `.m3u8`
-- Navidrome DB annotation/playlist preservation + targeted rescan
-
-</details>
-
----
+1. **Discover:** open Antrarr, or **Discover (LB)** inside Navidrome, to see Weekly and Daily Jams, collaborative filtering recommendations, fresh releases and trending tracks.
+2. **Approve:** pick a library and folder, then download one track or everything missing from a playlist. Nothing downloads until you click.
+3. **Listen:** Antrarr downloads, converts, writes the playlist and asks Navidrome to rescan.
 
 ## Features
 
-### Stage 1 — ListenBrainz Discovery & Spotify Resolution
-- Injected directly inside **Navidrome WebUI** (`Discover (LB)` sidebar button) plus standalone UI at `/antrarr/`.
-- Supports **Weekly/Daily Jams**, **Collaborative Filtering Recommendations**, **Fresh Releases**, and **Trending Now** (works even before linking an account).
-- Resolves `recording_mbid` → Spotify track URL via ListenBrainz Labs `spotify-id-from-mbid`, falling back to MusicBrainz URL relations and iTunes/Apple Music search.
-- Shows **In Library ✓** badges against the logged-in user's assigned Navidrome library (`TinMusic`, `Music`, or admin-selectable).
+- **Fits into Navidrome:** sign in with your Navidrome account; each user only reaches their own libraries.
+- **No double downloads:** tracks you own are marked **In Library**, and queued tracks aren't queued again.
+- **Folder of your choice:** type a new folder name or pick an existing one.
+- **Paste a link:** queue any Spotify or Apple Music track, album or playlist.
+- **Lossless engine:** standardizes your existing files to FLAC level 8 and verifies the audio.
+- **Portable playlists:** canonical XSPF with a synced M3U8 copy for Navidrome.
 
-### Stage 2 — Antra Lossless Downloader
-- Refactored from `tinapple-music-queuer` with **zero hardcoded credentials**.
-- Supports single-track Spotify/Apple URLs as well as full albums and large playlists (auto-chunked to `<= 100` tracks).
-- Streams live WebSocket events (`queued` → `resolving` → `downloading` → `extracting` → `compressing_flac8` → `scanning_navidrome` → `completed`).
-- Auto-heals interrupted batches on daemon restart.
+## Quick start
+
+You need a Linux server with Navidrome, Python 3.9+, `ffmpeg`, `flac`, `sqlite`, an Antra account and, for personal recommendations, a ListenBrainz account. The Python packages are `aiohttp`, `requests` and `websockets` (14 or newer).
+
+```bash
+git clone https://github.com/imyash0722/Antrarr.git
+cd Antrarr
+sudo ./install.sh
+```
+
+The script installs the Python packages on Arch-based systems. On other systems, install them yourself for `/usr/bin/python3`.
+
+Then:
+
+1. Add your Antra credentials to `/etc/antrarr/config.json` and check the library paths under `flac.roots`.
+2. Set up the [reverse proxy](#navidrome-reverse-proxy-integration-caddy).
+3. Start the service:
+
+```bash
+sudo systemctl enable --now antrarr.service
+curl http://127.0.0.1:4536/antrarr/health
+```
+
+4. Open `http://<your-server>:4533/antrarr/`, sign in and save your ListenBrainz username.
+
+> [!WARNING]
+> The FLAC engine **replaces files** in the watched libraries, including lossy ones such as MP3. Back up your music first, and preview the changes with `antrarr flac dry-run` before starting the service.
+
+---
+
+## The pipeline in detail
+
+### Discovery and link resolution
+- Each recording is matched to a Spotify link through ListenBrainz Labs, then MusicBrainz URL relations, then iTunes search (Apple Music).
+- **Trending Now** works before you link a ListenBrainz account.
+
+### Downloading
+- Albums and large playlists are split into batches of at most 100 tracks.
+- Progress is streamed live, and interrupted batches resume after a restart.
+- Downloads are staged outside the folders Navidrome watches.
 
 ### Stage 3 — FLAC Level 8 Standardization
 - Watches all configured roots **and** auto-discovers libraries from Navidrome's `library` table.
@@ -117,6 +116,8 @@ Copy [`config.example.json`](config.example.json) to `/etc/antrarr/config.json` 
 | `flac.pause_on_minecraft` | `true` | Pause watcher during Minecraft uptime |
 | `playlists.canonical_format` | `"xspf"` | Canonical playlist format |
 | `playlists.project_m3u8` | `true` | Auto-sync `.m3u8` for Navidrome |
+
+Every key is listed in [`config.example.json`](config.example.json).
 
 ---
 
@@ -175,11 +176,14 @@ All `/antrarr/api/*` endpoints (except `/api/auth/login`) require `X-ND-Authoriz
 
 ---
 
-## Development & Tests
+## Development
 
 ```bash
+pip install -r requirements.txt
 python3 -m unittest discover -s tests -v
 ```
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request, and [`CHANGELOG.md`](CHANGELOG.md) for what changed.
 
 ---
 
