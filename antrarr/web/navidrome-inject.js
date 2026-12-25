@@ -55,46 +55,46 @@
     const style = document.createElement("style");
     style.id = "antrarr-style";
     style.textContent = `
-      .ar-fab{position:fixed;right:20px;bottom:92px;z-index:1300;background:#6c63ff;color:#fff;border:none;border-radius:999px;padding:10px 16px;font:600 13px/1 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px}
-      .ar-fab:hover{background:#5b52f5}
+      .ar-fab{position:fixed;right:20px;bottom:92px;z-index:1300;background:#0b0b0d;color:#fff;border:1px solid #ff6a00;border-radius:999px;padding:10px 16px;font:600 13px/1 system-ui,-apple-system,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px}
+      .ar-fab:hover{background:#1a1a1f}
       .ar-nav-btn{display:flex;align-items:center;gap:14px;width:100%;padding:10px 16px;background:transparent;border:none;color:inherit;font:500 14px/1.4 system-ui,-apple-system,sans-serif;cursor:pointer;text-align:left;opacity:.88;transition:background .15s,opacity .15s}
       .ar-nav-btn:hover{background:rgba(128,128,128,.16);opacity:1}
-      .ar-nav-dot{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#6c63ff,#00c2a8);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
-      .ar-backdrop{position:fixed;inset:0;z-index:1500;background:rgba(9,11,16,.72);backdrop-filter:blur(4px);display:flex;justify-content:flex-end}
-      .ar-panel{width:min(920px,96vw);height:100%;background:#141720;color:#e8ecf4;display:flex;flex-direction:column;border-left:1px solid #282e40;font:14px/1.45 system-ui,-apple-system,sans-serif;box-shadow:-12px 0 40px rgba(0,0,0,.5)}
-      .ar-head{padding:14px 18px;border-bottom:1px solid #282e40;display:flex;align-items:center;justify-content:space-between;gap:12px}
+      .ar-logo{width:22px;height:22px;flex-shrink:0}
+      .ar-backdrop{position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:flex;justify-content:flex-end}
+      .ar-panel{width:min(920px,96vw);height:100%;background:#070708;color:#f5f5f4;display:flex;flex-direction:column;border-left:1px solid #2a2a31;font:14px/1.45 system-ui,-apple-system,sans-serif;box-shadow:-12px 0 40px rgba(0,0,0,.5)}
+      .ar-head{padding:14px 18px;border-bottom:1px solid #2a2a31;display:flex;align-items:center;justify-content:space-between;gap:12px}
       .ar-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
-      .ar-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:#23293a;color:#9fb0cf;border:1px solid #323b52}
-      .ar-badge.ok{background:rgba(0,194,168,.15);color:#4be3cc;border-color:rgba(0,194,168,.35)}
-      .ar-badge.warn{background:rgba(255,180,67,.14);color:#ffc466;border-color:rgba(255,180,67,.35)}
-      .ar-badge.err{background:rgba(244,91,105,.15);color:#ff8691;border-color:rgba(244,91,105,.35)}
-      .ar-tabs{display:flex;gap:4px;padding:8px 14px;border-bottom:1px solid #282e40;overflow-x:auto;background:#10131b}
-      .ar-tab{background:transparent;color:#9ba7be;border:1px solid transparent;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
-      .ar-tab.active{background:#212738;color:#fff;border-color:#353f59}
+      .ar-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:#1a1a1f;color:#b4b4bc;border:1px solid #2a2a31}
+      .ar-badge.ok{background:rgba(61,220,151,.15);color:#6ff0b4;border-color:rgba(61,220,151,.35)}
+      .ar-badge.warn{background:rgba(255,196,0,.14);color:#ffd54a;border-color:rgba(255,196,0,.35)}
+      .ar-badge.err{background:rgba(255,77,106,.15);color:#ff8691;border-color:rgba(255,77,106,.35)}
+      .ar-tabs{display:flex;gap:4px;padding:8px 14px;border-bottom:1px solid #2a2a31;overflow-x:auto;background:#0b0b0d}
+      .ar-tab{background:transparent;color:#9b9ba4;border:1px solid transparent;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+      .ar-tab.active{background:#1a1a1f;color:#fff;border-color:#ff6a00}
       .ar-body{flex:1;overflow:auto;padding:16px 18px}
       .ar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-      .ar-input,.ar-select{background:#0d1017;color:#e8ecf4;border:1px solid #313a52;border-radius:8px;padding:8px 10px;font:inherit;outline:none}
-      .ar-input:focus,.ar-select:focus{border-color:#6c63ff}
-      .ar-btn{background:#6c63ff;color:#fff;border:none;border-radius:8px;padding:7px 12px;cursor:pointer;font:600 12px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap}
-      .ar-btn:hover{background:#5b52f5}
-      .ar-btn.sec{background:#23293a;color:#dce4f5;border:1px solid #353f59}
-      .ar-btn.sec:hover{background:#2c3347}
-      .ar-btn.ok{background:#128c7e}
-      .ar-btn.danger{background:#a63240}
+      .ar-input,.ar-select{background:#0b0b0d;color:#f5f5f4;border:1px solid #2a2a31;border-radius:8px;padding:8px 10px;font:inherit;outline:none}
+      .ar-input:focus,.ar-select:focus{border-color:#ff6a00}
+      .ar-btn{background:linear-gradient(90deg,#ff1a3c,#ff6200 55%,#ffc400);color:#170900;border:none;border-radius:8px;padding:7px 12px;cursor:pointer;font:600 12px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap}
+      .ar-btn:hover{filter:brightness(1.12)}
+      .ar-btn.sec{background:#1a1a1f;color:#e6e6e3;border:1px solid #34343c}
+      .ar-btn.sec:hover{background:#26262d}
+      .ar-btn.ok{background:#157a52;color:#fff}
+      .ar-btn.danger{background:#a61e35;color:#fff}
       .ar-btn:disabled{opacity:.55;cursor:not-allowed}
-      .ar-card{background:#1a1e2b;border:1px solid #282e40;border-radius:12px;padding:12px 14px;margin-bottom:12px}
-      .ar-track{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #232838}
+      .ar-card{background:#111114;border:1px solid #2a2a31;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+      .ar-track{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #222228}
       .ar-track:last-child{border-bottom:none}
-      .ar-cover{width:44px;height:44px;border-radius:6px;object-fit:cover;background:#23293a}
-      .ar-title{font-weight:600;color:#f1f5fc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .ar-sub{font-size:12px;color:#93a1bc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .ar-cover{width:44px;height:44px;border-radius:6px;object-fit:cover;background:#1a1a1f}
+      .ar-title{font-weight:600;color:#f5f5f4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .ar-sub{font-size:12px;color:#9b9ba4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .ar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
-      .ar-stat{background:#1a1e2b;border:1px solid #282e40;border-radius:10px;padding:12px}
-      .ar-stat-k{font-size:11px;color:#93a1bc;text-transform:uppercase;letter-spacing:.04em}
+      .ar-stat{background:#111114;border:1px solid #2a2a31;border-radius:10px;padding:12px}
+      .ar-stat-k{font-size:11px;color:#9b9ba4;text-transform:uppercase;letter-spacing:.04em}
       .ar-stat-v{font-size:20px;font-weight:700;margin-top:4px}
-      .ar-empty{padding:28px;text-align:center;color:#93a1bc}
-      .ar-msg{padding:10px 12px;border-radius:8px;background:#23293a;margin-bottom:12px;font-size:13px}
-      .ar-msg.err{background:rgba(244,91,105,.15);color:#ff9ba4;border:1px solid rgba(244,91,105,.35)}
+      .ar-empty{padding:28px;text-align:center;color:#9b9ba4}
+      .ar-msg{padding:10px 12px;border-radius:8px;background:#1a1a1f;margin-bottom:12px;font-size:13px}
+      .ar-msg.err{background:rgba(255,77,106,.15);color:#ff9ba4;border:1px solid rgba(255,77,106,.35)}
     `;
     document.head.appendChild(style);
   }
@@ -578,7 +578,7 @@
       <div class="ar-panel" role="dialog" aria-label="Antrarr Music Pipeline">
         <div class="ar-head">
           <div class="ar-brand">
-            <span class="ar-nav-dot">A</span>
+            <img class="ar-logo" src="${PREFIX}/logo.svg" alt="">
             <span>Antrarr</span>
             <span class="ar-badge ok">FLAC-8 · XSPF 1.0</span>
           </div>
@@ -628,7 +628,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ar-nav-btn";
-        btn.innerHTML = `<span class="ar-nav-dot">A</span><span>Discover (LB)</span>`;
+        btn.innerHTML = `<img class="ar-logo" src="${PREFIX}/logo.svg" alt=""><span>Discover (LB)</span>`;
         btn.addEventListener("click", () => openPanel("discover"));
         li.appendChild(btn);
         sidebarList.appendChild(li);
@@ -640,7 +640,7 @@
       fab.id = "antrarr-fab";
       fab.type = "button";
       fab.className = "ar-fab";
-      fab.innerHTML = `<span class="ar-nav-dot">A</span><span>Discover (LB)</span>`;
+      fab.innerHTML = `<img class="ar-logo" src="${PREFIX}/logo.svg" alt=""><span>Discover (LB)</span>`;
       fab.addEventListener("click", () => openPanel("discover"));
       document.body.appendChild(fab);
     }

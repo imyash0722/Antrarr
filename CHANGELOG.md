@@ -4,6 +4,9 @@ All notable changes to **Antrarr** *(formerly `tinapple-music-queuer`)* are docu
 
 ## [Unreleased]
 
+### Changed
+- New logo and a red-to-yellow theme for the standalone UI, the Navidrome panel and the README.
+
 ### Added
 - "Save to folder" field in both Discover views, with suggestions from the library's existing folders (`GET /antrarr/api/folders`).
 

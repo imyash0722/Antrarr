@@ -191,6 +191,9 @@ def create_app(cfg: dict[str, Any], *, start_workers: bool = True) -> web.Applic
     async def handle_app_js(_request: web.Request) -> web.Response:
         return await handle_ui_file("app.js", "application/javascript")
 
+    async def handle_logo(_request: web.Request) -> web.Response:
+        return await handle_ui_file("logo.svg", "image/svg+xml")
+
     async def handle_style_css(_request: web.Request) -> web.Response:
         return await handle_ui_file("style.css", "text/css")
 
@@ -566,6 +569,7 @@ def create_app(cfg: dict[str, Any], *, start_workers: bool = True) -> web.Applic
     app.router.add_get(f"{prefix}/navidrome-inject.js", handle_inject_js)
     app.router.add_get(f"{prefix}/app.js", handle_app_js)
     app.router.add_get(f"{prefix}/style.css", handle_style_css)
+    app.router.add_get(f"{prefix}/logo.svg", handle_logo)
     app.router.add_get(f"{prefix}/health", handle_health)
 
     app.router.add_post(f"{prefix}/api/auth/login", handle_login)

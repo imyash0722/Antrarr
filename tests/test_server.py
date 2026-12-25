@@ -63,6 +63,10 @@ class TestServer(AioHTTPTestCase):
         self.assertEqual(js.status, 200)
         self.assertIn("javascript", js.content_type)
 
+        logo = await self.client.get("/antrarr/logo.svg")
+        self.assertEqual(logo.status, 200)
+        self.assertEqual(logo.content_type, "image/svg+xml")
+
     async def test_discover_download_folder_and_duplicates(self):
         lib = Path(self._td.name) / "lib"
         (lib / "Existing").mkdir(parents=True)

@@ -1,15 +1,14 @@
 <div align="center">
 
-<!-- logo goes here -->
-<img alt="Antrarr: ListenBrainz to Antra to FLAC-8 to Navidrome" src="docs/banner.svg" width="850">
+<img alt="Antrarr" src="docs/banner.svg" width="850">
 
 **Self-hosted music discovery and lossless downloading for your Navidrome server.**
 
-<a href="https://github.com/imyash0722/Antrarr/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/imyash0722/Antrarr/ci.yml?branch=main&style=flat-square&label=CI&labelColor=10131b"></a>
-<a href="CHANGELOG.md"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.0-6c63ff?style=flat-square&labelColor=10131b"></a>
-<a href="https://www.python.org/"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-19b89e?style=flat-square&labelColor=10131b&logo=python&logoColor=white"></a>
-<a href="#flac-engine"><img alt="FLAC level 8" src="https://img.shields.io/badge/FLAC-level%208-6c63ff?style=flat-square&labelColor=10131b"></a>
-<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-19b89e?style=flat-square&labelColor=10131b"></a>
+<a href="https://github.com/imyash0722/Antrarr/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/imyash0722/Antrarr/ci.yml?branch=main&style=flat-square&label=CI&labelColor=050505"></a>
+<a href="CHANGELOG.md"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.0-ff1a3c?style=flat-square&labelColor=050505"></a>
+<a href="https://www.python.org/"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-ff6200?style=flat-square&labelColor=050505&logo=python&logoColor=white"></a>
+<a href="#flac-engine"><img alt="FLAC level 8" src="https://img.shields.io/badge/FLAC-level%208-ff1a3c?style=flat-square&labelColor=050505"></a>
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-ff6200?style=flat-square&labelColor=050505"></a>
 
 [**Quick start**](#quick-start) · [**Architecture**](#architecture) · [**Configuration**](#configuration) · [**CLI**](#cli) · [**API**](#http-api)
 
@@ -34,7 +33,7 @@
 ## Architecture
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#181c28','primaryTextColor':'#eef0f8','primaryBorderColor':'#6c63ff','lineColor':'#19b89e','secondaryColor':'#10131b','tertiaryColor':'#10131b','tertiaryTextColor':'#eef0f8','clusterBorder':'#19b89e','actorBkg':'#181c28','actorTextColor':'#eef0f8','actorBorder':'#6c63ff','signalColor':'#19b89e','signalTextColor':'#8b93a8','labelBoxBkgColor':'#181c28'}}}%%
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#111114','primaryTextColor':'#f5f5f4','primaryBorderColor':'#ff1a3c','lineColor':'#ff6200','secondaryColor':'#050505','tertiaryColor':'#050505','tertiaryTextColor':'#f5f5f4','clusterBorder':'#ff6200','actorBkg':'#111114','actorTextColor':'#f5f5f4','actorBorder':'#ff1a3c','signalColor':'#ff6200','signalTextColor':'#8d8d95','labelBoxBkgColor':'#111114'}}}%%
 flowchart TB
     U([Browser]) -->|":4533"| C[Caddy]
     C -->|"/antrarr, /app"| A
@@ -56,7 +55,7 @@ flowchart TB
 <summary><b>What happens when you click Download</b></summary>
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#181c28','primaryTextColor':'#eef0f8','primaryBorderColor':'#6c63ff','lineColor':'#19b89e','secondaryColor':'#10131b','tertiaryColor':'#10131b','tertiaryTextColor':'#eef0f8','clusterBorder':'#19b89e','actorBkg':'#181c28','actorTextColor':'#eef0f8','actorBorder':'#6c63ff','signalColor':'#19b89e','signalTextColor':'#8b93a8','labelBoxBkgColor':'#181c28'}}}%%
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#111114','primaryTextColor':'#f5f5f4','primaryBorderColor':'#ff1a3c','lineColor':'#ff6200','secondaryColor':'#050505','tertiaryColor':'#050505','tertiaryTextColor':'#f5f5f4','clusterBorder':'#ff6200','actorBkg':'#111114','actorTextColor':'#f5f5f4','actorBorder':'#ff1a3c','signalColor':'#ff6200','signalTextColor':'#8d8d95','labelBoxBkgColor':'#111114'}}}%%
 sequenceDiagram
     actor You
     participant A as Antrarr
