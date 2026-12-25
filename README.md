@@ -10,7 +10,7 @@
 <a href="#flac-engine"><img alt="FLAC level 8" src="https://img.shields.io/badge/FLAC-level%208-ff1a3c?style=flat-square&labelColor=050505"></a>
 <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-ff6200?style=flat-square&labelColor=050505"></a>
 
-[**Quick start**](#quick-start) · [**Architecture**](#architecture) · [**Configuration**](#configuration) · [**CLI**](#cli) · [**API**](#http-api)
+[**Quick start**](#quick-start) · [**Architecture**](#architecture) · [**ListenBrainz**](#connect-listenbrainz) · [**Configuration**](#configuration) · [**CLI**](#cli) · [**API**](#http-api)
 
 <img alt="Antrarr recommendations panel inside Navidrome" src="docs/discover.png" width="850">
 
@@ -96,7 +96,7 @@ sudo systemctl enable --now antrarr.service
 curl http://127.0.0.1:4536/antrarr/health
 ```
 
-Then set up the reverse proxy below, open `http://<your-server>:4533/antrarr/`, sign in with Navidrome and save your ListenBrainz username.
+Then set up the reverse proxy below, open `http://<your-server>:4533/antrarr/`, sign in with Navidrome and [connect ListenBrainz](#connect-listenbrainz).
 
 <details>
 <summary><b>Reverse proxy (Caddy)</b></summary>
@@ -126,6 +126,40 @@ http://:4533 {
 Subsonic API traffic (`/rest/*`), streaming audio, and static assets pass straight through to Navidrome with zero buffering (`flush_interval -1`).
 
 </details>
+
+## Connect ListenBrainz
+
+Recommendations are built by ListenBrainz from your listening history, so Navidrome has to send your plays there.
+
+1. Copy your user token from [listenbrainz.org/settings](https://listenbrainz.org/settings/).
+2. In Navidrome, open the account menu, choose **Personal**, turn on **Scrobble to ListenBrainz** and paste the token.
+3. Open Antrarr. If you haven't saved a username there, it's picked up from the token you gave Navidrome.
+4. Play a song. It shows on your ListenBrainz profile as "Listening now", and is saved once you've played enough of it.
+
+Saving a token in Antrarr does **not** make Navidrome send plays. ListenBrainz rebuilds recommendations periodically, so new listens take a while to affect them.
+
+> [!NOTE]
+> ListenBrainz's own "Connect Navidrome" player isn't needed. It also can't reach a server that's only on a private network such as Tailscale.
+
+## Updating
+
+```bash
+cd Antrarr
+git pull
+sudo ./install.sh
+sudo systemctl restart antrarr
+```
+
+Then hard-refresh Navidrome (Ctrl+Shift+R).
+
+## Troubleshooting
+
+| Symptom | What to check |
+| :--- | :--- |
+| "Listening now" appears, but the listen count stays at 0 | Saved listens can show up late. Check again later, or add one by hand with **Add listens** on your profile |
+| Nothing appears on ListenBrainz | The toggle and token under **Personal** in Navidrome, and `journalctl -u navidrome` |
+| Recommendations don't match what you play | They only reflect listens ListenBrainz has saved and processed |
+| New features or styling are missing | Restart the service after updating, then hard-refresh |
 
 ## Configuration
 
