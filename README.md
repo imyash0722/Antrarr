@@ -1,20 +1,17 @@
 <div align="center">
 
 <!-- logo goes here -->
-
-# Antrarr
-
-### `ListenBrainz → Antra → FLAC-8 → Navidrome`
+<img alt="Antrarr: ListenBrainz to Antra to FLAC-8 to Navidrome" src="docs/banner.svg" width="850">
 
 **Self-hosted music discovery and lossless downloading for your Navidrome server.**
 
-<a href="https://github.com/imyash0722/Antrarr/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/imyash0722/Antrarr/ci.yml?branch=main&style=for-the-badge&label=CI"></a>
-<a href="CHANGELOG.md"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.0-6c63ff?style=for-the-badge"></a>
-<a href="https://www.python.org/"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab?style=for-the-badge&logo=python&logoColor=white"></a>
-<a href="#-flac-engine"><img alt="FLAC level 8" src="https://img.shields.io/badge/FLAC-level%208-8a2be2?style=for-the-badge"></a>
-<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge"></a>
+<a href="https://github.com/imyash0722/Antrarr/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/imyash0722/Antrarr/ci.yml?branch=main&style=flat-square&label=CI&labelColor=10131b"></a>
+<a href="CHANGELOG.md"><img alt="Release" src="https://img.shields.io/badge/release-v1.0.0-6c63ff?style=flat-square&labelColor=10131b"></a>
+<a href="https://www.python.org/"><img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-19b89e?style=flat-square&labelColor=10131b&logo=python&logoColor=white"></a>
+<a href="#flac-engine"><img alt="FLAC level 8" src="https://img.shields.io/badge/FLAC-level%208-6c63ff?style=flat-square&labelColor=10131b"></a>
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-19b89e?style=flat-square&labelColor=10131b"></a>
 
-[**Quick start**](#-quick-start) · [**Architecture**](#-architecture) · [**Configuration**](#%EF%B8%8F-configuration) · [**CLI**](#-cli) · [**API**](#-http-api)
+[**Quick start**](#quick-start) · [**Architecture**](#architecture) · [**Configuration**](#configuration) · [**CLI**](#cli) · [**API**](#http-api)
 
 <img alt="The Discover screen, shown with sample data" src="docs/discover.png" width="850">
 
@@ -22,21 +19,22 @@
 
 ---
 
-## ✨ Features
+## Features
 
-| | |
-| --- | --- |
-| 🎧 **Discovery** | Weekly and Daily Jams, CF recommendations, fresh releases, trending |
-| ✅ **Approve first** | Recommendations download only when you click |
-| 📁 **Your folder** | Pick the library and folder for each download |
-| 🔁 **No duplicates** | Owned tracks are marked, queued tracks aren't queued twice |
-| 💿 **Lossless engine** | FLAC level 8 with audio verification |
-| 📜 **Open playlists** | Canonical XSPF 1.0 with a synced M3U8 copy |
-| 🔐 **Per-user access** | Navidrome sign-in, each user limited to their libraries |
+| Module | What it does |
+| :--- | :--- |
+| `discover` | Weekly and Daily Jams, CF recommendations, fresh releases, trending |
+| `approve` | Recommendations download only when you click |
+| `route` | Pick the library and folder for each download |
+| `dedupe` | Owned tracks are marked, queued tracks aren't queued twice |
+| `flac` | FLAC level 8 with audio verification |
+| `playlists` | Canonical XSPF 1.0 with a synced M3U8 copy |
+| `auth` | Navidrome sign-in, each user limited to their libraries |
 
-## 🧩 Architecture
+## Architecture
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#181c28','primaryTextColor':'#eef0f8','primaryBorderColor':'#6c63ff','lineColor':'#19b89e','secondaryColor':'#10131b','tertiaryColor':'#10131b','tertiaryTextColor':'#eef0f8','clusterBorder':'#19b89e','actorBkg':'#181c28','actorTextColor':'#eef0f8','actorBorder':'#6c63ff','signalColor':'#19b89e','signalTextColor':'#8b93a8','labelBoxBkgColor':'#181c28'}}}%%
 flowchart TB
     U([Browser]) -->|":4533"| C[Caddy]
     C -->|"/antrarr, /app"| A
@@ -58,6 +56,7 @@ flowchart TB
 <summary><b>What happens when you click Download</b></summary>
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#181c28','primaryTextColor':'#eef0f8','primaryBorderColor':'#6c63ff','lineColor':'#19b89e','secondaryColor':'#10131b','tertiaryColor':'#10131b','tertiaryTextColor':'#eef0f8','clusterBorder':'#19b89e','actorBkg':'#181c28','actorTextColor':'#eef0f8','actorBorder':'#6c63ff','signalColor':'#19b89e','signalTextColor':'#8b93a8','labelBoxBkgColor':'#181c28'}}}%%
 sequenceDiagram
     actor You
     participant A as Antrarr
@@ -75,7 +74,7 @@ sequenceDiagram
 
 </details>
 
-## 🚀 Quick start
+## Quick start
 
 **Requirements:** Linux, Navidrome, Python 3.9+, `ffmpeg`, `flac`, `sqlite`, `aiohttp`, `requests`, `websockets` 14+, an Antra account, and a ListenBrainz account for personal recommendations.
 
@@ -129,7 +128,7 @@ Subsonic API traffic (`/rest/*`), streaming audio, and static assets pass straig
 
 </details>
 
-## ⚙️ Configuration
+## Configuration
 
 Copy [`config.example.json`](config.example.json) to `/etc/antrarr/config.json` (`chmod 0600`) and set your Antra credentials. Environment variables prefixed with `ANTRARR_` override JSON settings.
 
@@ -149,7 +148,7 @@ Copy [`config.example.json`](config.example.json) to `/etc/antrarr/config.json` 
 
 Every key is listed in [`config.example.json`](config.example.json).
 
-## 💿 FLAC engine
+## FLAC engine
 
 | Input | Output | Verification |
 | --- | --- | --- |
@@ -162,14 +161,14 @@ Every key is listed in [`config.example.json`](config.example.json).
 - Skips partial, hidden and empty files and real video.
 - Pauses heavy scans while `minecraft-server.service` is running.
 
-## 📜 Playlists
+## Playlists
 
 `.xspf` is the source of truth, with `recording_mbid`, `isrc`, `spotify_uri`, `flac_md5` and more in an Antrarr extension. A UTF-8 `.m3u8` is written alongside it for Navidrome.
 
 **Import:** XSPF, JSPF, M3U, M3U8, PLS, CUE, ASX, WPL  
 **Export:** XSPF, JSPF, M3U8
 
-## 💻 CLI
+## CLI
 
 | Command | Does |
 | --- | --- |
@@ -180,7 +179,7 @@ Every key is listed in [`config.example.json`](config.example.json).
 | `antrarr flac status\|dry-run\|scan\|convert <file>` | Run the FLAC engine |
 | `antrarr playlist list\|standardize <file>\|export <file>` | Manage playlists |
 
-## 🔌 HTTP API
+## HTTP API
 
 All routes are under `/antrarr`. Everything under `/api` except login needs `X-ND-Authorization: Bearer <jwt>` and `X-ND-User-Id`.
 
@@ -204,7 +203,7 @@ All routes are under `/antrarr`. Everything under `/api` except login needs `X-N
 | `GET` | `/api/playlists/export` | Download a playlist |
 | `POST` | `/api/playlists/standardize` | Convert to XSPF |
 
-## 🛠️ Development
+## Development
 
 ```bash
 pip install -r requirements.txt
@@ -224,13 +223,13 @@ antrarr/
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
-## 👥 Contributors
+## Contributors
 
 - **Yashwanth Karthik** ([@imyash0722](https://github.com/imyash0722)) — Creator & Maintainer
 - **Thirukumaran** ([@kthiru-44](https://github.com/kthiru-44)) — Contributor
 
 See [`CONTRIBUTORS.md`](CONTRIBUTORS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## 📄 License
+## License
 
 MIT License — see [`LICENSE`](LICENSE).
